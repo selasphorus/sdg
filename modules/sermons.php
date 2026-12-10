@@ -371,15 +371,28 @@ function find_matching_sermons( $year = null, $author = null, $bbook = null, $to
         //scripture_citations > relationship to Readings > reading.book > relationship to Bible book/ bible_book.post_title
 
         // TODO: get bbook ID
-        $bbook_obj = get_page_by_title( $bbook, OBJECT, 'bible_book' ); //get_page_by_title( string $page_title, string $output = OBJECT, string|array $post_type = 'page' ): WP_Post|array|null
-        if ( $bbook_obj ) { $bbook_id = $bbook_obj->ID; } else { $bbook_id = null; }
-
-        /*$meta_query_components[] =  array(
-            'key'   => 'scripture_citations',
-            'value' => '%'.$bbook.'%',
-            'compare'   => 'LIKE',
-        );*/
-
+        //$bbook_obj = get_page_by_title( $bbook, OBJECT, 'bible_book' ); // get_page_by_title function is deprecated
+        $posts = get_posts(
+			array(
+				'post_type'              => 'bible_book',
+				'title'                  => $bbook,
+				'post_status'            => 'published',
+				'numberposts'            => 1,
+				'update_post_term_cache' => false,
+				'update_post_meta_cache' => false,        
+				'orderby'                => 'post_date ID',
+				'order'                  => 'ASC',
+			)
+		);		 
+		if ( ! empty( $posts ) ) {
+			$bbook_obj = $posts[0];
+			$bbook_id = $bbook_obj->ID;
+		} else {
+			$bbook_obj = null;
+			$bbook_id = null;
+		}
+		
+		// TODO: tighten this up -- no point in querying by bbook if is null
         $meta_query_components[] =  array(
             'relation' => 'OR',
             array(
